@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>天井通知システム (JS版)</title>
+    <style>
+        body { 
+            margin: 0; 
+            padding: 0; 
+            background: #000; 
+            overflow: hidden; 
+        }
+        canvas { 
+            display: block; 
+        }
+    </style>
+    
+    <script src="js/libs/p5.min.js"></script>
+    <script src="js/libs/p5.sound.min.js"></script>
+
+    <script src="BaseDesign.js"></script>
+    <script src="DisplayController.js"></script>
+    
+    <script src="js/designs/EmergencyDefaultDesign.js"></script>
+    <script src="js/designs/EmergencyPulseDesign.js"></script>
+    <script src="js/designs/EmergencyStripeDesign.js"></script>
+    <script src="js/designs/EmergencyWaveDesign.js"></script>
+    
+    <script src="js/designs/ImportantDefaultDesign.js"></script>
+    <script src="js/designs/ImportantRadialDesign.js"></script>
+    <script src="js/designs/ImportantRippleDesign.js"></script>
+    <script src="js/designs/ImportantSquareDesign.js"></script>
+    
+    <script src="js/designs/InfoDefaultDesign.js"></script>
+    <script src="js/designs/InfoSpiralDesign.js"></script>
+    <script src="js/designs/InfoDashboardDesign.js"></script>
+    <script src="js/designs/InfoTechDesign.js"></script>
+    
+    <script src="js/designs/HiddenTodoDesign.js"></script>
+    <script src="js/designs/SatelliteTodoDesign.js"></script>
+    <script src="js/designs/UniTodoDesign.js"></script>
+    <script src="js/designs/RamdomTodoDesign.js"></script>
+    <script src="js/designs/TechBlueTodoDesign.js"></script>
+    
+    
+</head>
+<body>
+    <script>
+        let controller;
+
+        // p5.js の初期設定
+        function setup() {
+            createCanvas(windowWidth, windowHeight);
+            
+            // コントローラーを起動
+            controller = new DisplayController();
+            controller.init(); 
+        }
+
+        // 毎フレームの描画ループ
+        function draw() {
+            background(0); // 黒背景でクリア
+            if (controller) {
+                controller.draw(); 
+            }
+        }
+
+        // ウィンドウサイズ変更時
+        function windowResized() {
+            resizeCanvas(windowWidth, windowHeight);
+            if (controller) controller.windowResized();
+        }
+        
+        // キー入力
+        function keyPressed() {
+             if (controller) controller.handleP5KeyPress(key);
+        }
+    </script>
+</body>
+</html>

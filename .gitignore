@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Java compiled files
+*.class
+*.jar
+!WEB-INF/lib/*.jar
+
+# Database
+*.db
+*.sqlite
+
+# Demo videos (too large for git)
+videos/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Logs
+*.log
+
+# Temp
+*.tmp
+*.temp
+
+# Virtual organization management (not part of source code)
+.company/

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>メインメニュー</title>
+    <style>
+        :root {
+            /* Apple風ライトモード配色 */
+            --bg-color: #f5f5f7;
+            --card-bg: #ffffff;
+            --text-main: #1d1d1f;
+            --text-sub: #86868b;
+            --accent-blue: #0071e3;
+            --shadow-normal: 0 4px 12px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            font-size: 36px;
+            font-weight: 700;
+            margin: 0 0 10px 0;
+            color: var(--text-main);
+        }
+
+        #login-status {
+            color: var(--text-sub);
+            font-size: 17px;
+            margin-bottom: 0;
+        }
+
+        /* メニューグリッド */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            margin-bottom: 40px;
+        }
+
+        /* カードボタンスタイル */
+        .menu-card {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-decoration: none;
+            color: var(--text-main);
+            box-shadow: var(--shadow-normal);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            border: 1px solid rgba(0,0,0,0.02);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .icon-area {
+            font-size: 42px;
+            margin-bottom: 15px;
+            /* 背景円 */
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        /* 各カードのアイコン背景色 */
+        .card-register .icon-area { background-color: rgba(0, 122, 255, 0.1); color: #007aff; }
+        .card-trigger .icon-area { background-color: rgba(88, 86, 214, 0.1); color: #5856d6; }
+        .card-design .icon-area { background-color: rgba(52, 199, 89, 0.1); color: #34c759; }
+        .card-todo .icon-area { background-color: rgba(255, 149, 0, 0.1); color: #ff9500; }
+
+        .menu-card:hover .icon-area {
+            transform: scale(1.1);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .card-desc {
+            font-size: 13px;
+            color: var(--text-sub);
+            line-height: 1.4;
+        }
+
+        /* ログアウトボタン */
+        .logout-link {
+            color: var(--text-sub);
+            text-decoration: none;
+            font-size: 15px;
+            padding: 12px 24px;
+            border-radius: 20px;
+            transition: var(--transition);
+            background-color: rgba(0,0,0,0.05);
+            cursor: pointer;
+        }
+        .logout-link:hover {
+            background-color: rgba(0,0,0,0.1);
+            color: var(--text-main);
+        }
+
+        @media (max-width: 600px) {
+            .menu-grid {
+                grid-template-columns: 1fr; /* スマホでは1列 */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h2>Main Menu</h2>
+            <p id="login-status">読み込み中...</p>
+        </header>
+
+        <div class="menu-grid">
+            <a href="task_input.html" class="menu-card card-register">
+                <div class="icon-area">📝</div>
+                <div class="card-title">通知を登録</div>
+                <div class="card-desc">新しい通知メッセージや<br>画像を作成します</div>
+            </a>
+
+            <a href="trigger.html" class="menu-card card-trigger">
+                <div class="icon-area">⚡</div>
+                <div class="card-title">通知をトリガー</div>
+                <div class="card-desc">登録済みの通知を<br>手動で実行します</div>
+            </a>
+            
+            <a href="select_design.html" class="menu-card card-design">
+                <div class="icon-area">🎨</div>
+                <div class="card-title">メインデザイン</div>
+                <div class="card-desc">緊急・重要・情報の<br>表示スタイル設定</div>
+            </a>
+
+            <a href="select_todo_design.html" class="menu-card card-todo">
+                <div class="icon-area">✅</div>
+                <div class="card-title">ToDoデザイン</div>
+                <div class="card-desc">タスクリストの<br>表示スタイル設定</div>
+            </a>
+        </div>
+
+        <a href="#" class="logout-link" onclick="handleLogout(event)">
+            ログアウト
+        </a>
+    </div>
+
+    <script>
+        window.onload = async () => {
+            try {
+                const response = await fetch('/ceiling-notification-system/getUserInfo');
+                if (!response.ok) { window.location.href = 'account.html'; return; }
+                const data = await response.json();
+                if (data.username) {
+                    document.getElementById('login-status').textContent = "User: " + data.username;
+                } else {
+                    window.location.href = 'account.html';
+                }
+            } catch (error) {
+                console.error('ユーザー情報の取得エラー:', error);
+                window.location.href = 'account.html';
+            }
+        };
+
+        // ★追加: ログアウト処理関数
+        async function handleLogout(e) {
+            e.preventDefault(); // リンクのデフォルト動作をキャンセル
+            try {
+                // サーバーにログアウトリクエストを送信
+                await fetch('/ceiling-notification-system/logout');
+            } catch (error) {
+                console.warn('Logout request failed:', error);
+            }
+            // 処理完了後、ログイン画面へ遷移
+            window.location.href = 'account.html';
+        }
+    </script>
+</body>
+</html>

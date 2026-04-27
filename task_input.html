@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通知設定</title>
+    <style>
+        :root {
+            /* Apple風ライトモード配色 */
+            --bg-color: #f5f5f7;
+            --card-bg: #ffffff;
+            --text-main: #1d1d1f;
+            --text-sub: #86868b;
+            --accent-color: #0071e3;
+            --shadow-normal: 0 4px 12px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 0 0 10px 0;
+            color: var(--text-main);
+        }
+
+        #login-status {
+            color: var(--text-sub);
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        #message {
+            min-height: 24px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #30d158; /* 成功時は緑 */
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+            margin-bottom: 20px;
+        }
+        #message.show { opacity: 1; }
+        #message.error { color: #ff453a; }
+
+        /* グリッドレイアウト */
+        .task-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+        }
+
+        /* タスクボタン（カードスタイル） */
+        .task-button {
+            background-color: var(--card-bg);
+            border: none;
+            border-radius: 20px;
+            padding: 30px 20px;
+            cursor: pointer;
+            box-shadow: var(--shadow-normal);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            color: var(--text-main);
+            position: relative;
+            font-family: inherit;
+        }
+
+        .task-button:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .task-button:active {
+            transform: scale(0.98);
+        }
+
+        /* アイコン */
+        .icon {
+            font-size: 48px;
+            transition: transform 0.3s;
+        }
+        
+        /* ラベル */
+        .label {
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        /* 登録済み（ON）の状態 */
+        .task-button.registered {
+            box-shadow: 0 0 0 3px var(--accent-color), var(--shadow-hover);
+            background-color: #fbfbfd;
+        }
+
+        .task-button.registered .icon {
+            transform: scale(1.1);
+        }
+
+        /* チェックマークバッジ */
+        .task-button::after {
+            content: '✓';
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--accent-color);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            opacity: 0;
+            transform: scale(0);
+            transition: var(--transition);
+        }
+
+        .task-button.registered::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* 戻るリンク */
+        .back-link {
+            margin-top: 40px;
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 16px;
+            padding: 10px 20px;
+            border-radius: 20px;
+            transition: background 0.2s;
+        }
+        .back-link:hover {
+            background: rgba(0, 113, 227, 0.1);
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            .task-grid {
+                grid-template-columns: 1fr; /* スマホでは1列 */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h2>Notifications</h2>
+            <p id="login-status">読み込み中...</p>
+        </header>
+        
+        <p id="message"></p>
+        
+        <div class="task-grid">
+            <button class="task-button" id="gomi" onclick="toggleTask('gomi')">
+                <div class="icon">🗑️</div>
+                <div class="label">ゴミ出し</div>
+            </button>
+            
+            <button class="task-button" id="intercom" onclick="toggleTask('intercom')">
+                <div class="icon">🔔</div>
+                <div class="label">インターホン</div>
+            </button>
+            
+            <button class="task-button" id="microwave" onclick="toggleTask('microwave')">
+                <div class="icon">⚡</div>
+                <div class="label">電子レンジ</div>
+            </button>
+            
+            <button class="task-button" id="refrigerator" onclick="toggleTask('refrigerator')">
+                <div class="icon">🧊</div>
+                <div class="label">冷蔵庫</div>
+            </button>
+        </div>
+        
+        <a href="main_menu.html" class="back-link">メインメニューに戻る</a>
+    </div>
+
+    <script>
+        let registeredTasks = []; 
+        const messageEl = document.getElementById('message');
+        const loginStatusEl = document.getElementById('login-status');
+
+        window.onload = async () => {
+            // ユーザー情報取得
+            try {
+                const userResponse = await fetch('/ceiling-notification-system/getUserInfo');
+                if (!userResponse.ok) { window.location.href = 'account.html'; return; }
+                const userData = await userResponse.json();
+                
+                if (userData.username) {
+                    loginStatusEl.textContent = "User: " + userData.username;
+                } else {
+                    window.location.href = 'account.html'; return;
+                }
+            } catch (error) {
+                console.error('ユーザー情報の取得エラー:', error);
+                window.location.href = 'account.html'; return;
+            }
+            
+            // 購読情報取得
+            try {
+                const response = await fetch('/ceiling-notification-system/getSubscriptions');
+                if (!response.ok) return;
+                
+                const data = await response.json();
+                if (data.subscriptions && data.subscriptions.length > 0) {
+                    registeredTasks = data.subscriptions.split(',');
+                    updateButtonStyles();
+                }
+            } catch (error) {
+                console.error('登録情報の取得エラー:', error);
+            }
+        };
+
+        function updateButtonStyles() {
+            document.querySelectorAll('.task-button').forEach(button => {
+                if (registeredTasks.includes(button.id)) {
+                    button.classList.add('registered');
+                } else {
+                    button.classList.remove('registered');
+                }
+            });
+        }
+
+        function showMessage(msg, isError = false) {
+            messageEl.textContent = msg;
+            messageEl.className = isError ? 'error' : '';
+            messageEl.classList.add('show');
+            setTimeout(() => { messageEl.classList.remove('show'); }, 3000);
+        }
+
+        async function toggleTask(taskName) {
+            // メッセージリセット (フェードアウト待たずに消す)
+            messageEl.classList.remove('show');
+            
+            if (registeredTasks.includes(taskName)) {
+                // 解除処理
+                try {
+                    const response = await fetch(`/ceiling-notification-system/removeSubscription?task=${taskName}`);
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        registeredTasks = registeredTasks.filter(task => task !== taskName);
+                        updateButtonStyles();
+                        showMessage(`「${getTaskLabel(taskName)}」を解除しました`);
+                    } else {
+                        showMessage("解除失敗: " + (result.error || ""), true);
+                    }
+                } catch (error) { console.error('解除エラー:', error); }
+                
+            } else {
+                // 登録処理
+                try {
+                    const response = await fetch(`/ceiling-notification-system/addSubscription?task=${taskName}&t=${Date.now()}`);
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        registeredTasks.push(taskName);
+                        updateButtonStyles();
+                        showMessage(`「${getTaskLabel(taskName)}」を登録しました`);
+                    } else {
+                        showMessage("登録失敗: " + (result.error || ""), true);
+                    }
+                } catch (error) { console.error('登録エラー:', error); }
+            }
+        }
+
+        function getTaskLabel(id) {
+            const el = document.getElementById(id);
+            return el ? el.querySelector('.label').textContent : id;
+        }
+    </script>
+</body>
+</html>

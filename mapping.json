@@ -1,0 +1,35 @@
+{
+    "important": {
+        "7": { 
+            "type": "gomi", 
+            "file": "gomi.png", 
+            "icon": "🗑️", 
+            "message": "    今日は可燃ゴミの日です!    今日は可燃ゴミの日です!" 
+        },
+        "8": { 
+            "type": "intercom", 
+            "file": "bell.png", 
+            "icon": "🔔", 
+            "message": "   来客  来客  来客  来客  来客  来客  来客  来客  来客  来客  来客  来客  来客" 
+        }, 
+        "9": { 
+            "type": "microwave", 
+            "file": "microwave.png", 
+            "icon": "⏱️", 
+            "message": "     電子レンジが完了しました     電子レンジが完了しました" 
+        },
+        "0": { 
+            "type": "refrigerator", 
+            "file": "refrigerator.png", 
+            "icon": "🧊", 
+            "message": "   冷蔵庫を閉めてください   冷蔵庫を閉めてください   冷蔵庫を閉めてください" 
+        }
+    },
+    "info": {
+        "study":   { "file": "study.png",   "message": "   勉強の時間   勉強の時間   勉強の時間   勉強の時間", "icon": "✏️" },
+        "meeting": { "file": "meeting.png", "message": "     会議が始まります     会議が始まります",     "icon": "💼" },
+        "stretch": { "file": "stretch.png", "message": "     ストレッチタイムです     ストレッチタイムです",  "icon": "🧘" },
+        "washer":  { "file": "washer.png",  "message": "     洗濯が終わりました     洗濯が終わりました",  "icon": "🧺" },
+        "message": { "file": "email.png",  "message": "     新着メールです     新着メールです     新着メールです",  "icon": "✉️" }
+    }
+}

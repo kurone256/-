@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToDoリスト デザイン選択</title>
+    <style>
+        :root {
+            /* Apple風ライトモード配色 */
+            --bg-color: #f5f5f7;       /* 全体の背景（薄いグレー） */
+            --card-bg: #ffffff;        /* カードの背景（白） */
+            --text-main: #1d1d1f;      /* メイン文字（ほぼ黒） */
+            --text-sub: #86868b;       /* サブ文字（グレー） */
+            --accent-color: #0071e3;   /* Apple Blue */
+            --card-radius: 18px;
+            --shadow-normal: 0 4px 12px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 12px 24px rgba(0, 0, 0, 0.12);
+            --transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px; /* 4つ並ぶように広めに確保 */
+            margin: 0 auto;
+        }
+
+        /* ヘッダーエリア */
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        h2 {
+            font-size: 48px;
+            font-weight: 700;
+            margin: 0 0 10px 0;
+            letter-spacing: -0.003em;
+            color: var(--text-main);
+        }
+
+        #login-status {
+            color: var(--text-sub);
+            font-size: 17px;
+            margin-bottom: 20px;
+        }
+
+        #message {
+            min-height: 24px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #30d158; /* 成功時は緑 */
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        #message.show { opacity: 1; }
+        #message.error { color: #ff453a; }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 17px;
+            font-weight: 400;
+            transition: opacity 0.2s;
+        }
+        .back-link:hover { text-decoration: underline; }
+
+        /* カテゴリセクション */
+        .category-section {
+            margin-bottom: 80px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease forwards;
+        }
+
+        .category-section h3 {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 24px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #d2d2d7;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* グリッドレイアウト */
+        .design-grid {
+            display: grid;
+            /* 4つ並びやすいように最小幅を調整 */
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 24px;
+        }
+
+        /* デザインカード */
+        .design-card {
+            background-color: var(--card-bg);
+            border-radius: var(--card-radius);
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition);
+            box-shadow: var(--shadow-normal);
+            border: 1px solid rgba(0, 0, 0, 0.02);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .design-card:hover {
+            transform: scale(1.02);
+            box-shadow: var(--shadow-hover);
+            z-index: 10;
+        }
+
+        /* 選択状態 */
+        .design-card.selected {
+            box-shadow: 0 0 0 3px var(--accent-color), var(--shadow-hover);
+        }
+        
+        /* 選択済みバッジ */
+        .design-card::after {
+            content: '✓';
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: var(--accent-color);
+            color: white;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            opacity: 0;
+            transform: scale(0);
+            transition: var(--transition);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            z-index: 20;
+        }
+        .design-card.selected::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* 動画エリア */
+        .video-wrapper {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            background: #f0f0f0;
+            position: relative;
+        }
+        
+        .design-card video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            filter: brightness(0.95);
+            transition: filter 0.3s;
+        }
+        .design-card:hover video { filter: brightness(1); }
+
+        /* カードタイトル */
+        .card-info {
+            padding: 20px 16px;
+            text-align: center;
+        }
+        .design-card h4 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            h2 { font-size: 32px; }
+            .container { width: 92%; }
+            .design-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h2>ToDo Design</h2>
+            <p id="login-status">読み込み中...</p>
+            <p id="message"></p>
+            <a href="main_menu.html" class="back-link">‹ メインメニューに戻る</a>
+        </header>
+
+        <div class="category-section">
+            <h3>📝 ToDoリスト スタイル</h3>
+            <div class="design-grid">
+
+                <div class="design-card" id="default" data-category="todoDesignId" data-design-id="default" onclick="selectDesign(this)" onmouseover="playVideo(this)" onmouseout="stopVideo(this)">
+                    <div class="video-wrapper" style="background:#000;">
+                        <video src="/ceiling-notification-system/videos/design-todo-hidden.mp4" muted playsinline loop></video>
+                    </div>
+                    <div class="card-info"><h4>Hidden (Off)</h4></div>
+                </div>              
+                
+                <div class="design-card" id="design-todo-style-satellites.html" data-category="todoDesignId" data-design-id="design-todo-style-satellites.html" onclick="selectDesign(this)" onmouseover="playVideo(this)" onmouseout="stopVideo(this)">
+                    <div class="video-wrapper">
+                        <video src="/ceiling-notification-system/videos/design-todo-satellites.mp4" muted playsinline loop></video>
+                    </div>
+                    <div class="card-info"><h4>Satellite</h4></div>
+                </div>
+                
+                <div class="design-card" id="design-todo-style-uni.html" data-category="todoDesignId" data-design-id="design-todo-style-uni.html" onclick="selectDesign(this)" onmouseover="playVideo(this)" onmouseout="stopVideo(this)">
+                    <div class="video-wrapper">
+                        <video src="/ceiling-notification-system/videos/design-todo-uni.mp4" muted playsinline loop></video>
+                    </div>
+                    <div class="card-info"><h4>Uni (Sea Urchin)</h4></div>
+                </div>
+
+                <div class="design-card" id="design-todo-style-random.html" data-category="todoDesignId" data-design-id="design-todo-style-random.html" onclick="selectDesign(this)" onmouseover="playVideo(this)" onmouseout="stopVideo(this)">
+                    <div class="video-wrapper">
+                        <video src="/ceiling-notification-system/videos/design-todo-random.mp4" muted playsinline loop></video>
+                    </div>
+                    <div class="card-info"><h4>Tech (Random)</h4></div>
+                </div>
+   
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        const SETTING_KEY = 'todoDesignId'; 
+        const DEFAULT_FILE = 'default'; 
+        
+        const messageEl = document.getElementById('message');
+        const loginStatusEl = document.getElementById('login-status');
+        let currentSelection = DEFAULT_FILE;
+
+        window.onload = async () => {
+            try {
+                const userResponse = await fetch('/ceiling-notification-system/getUserInfo');
+                if (!userResponse.ok) { window.location.href = 'account.html'; return; }
+                const userData = await userResponse.json();
+                if (userData.username) { loginStatusEl.textContent = userData.username; } 
+                else { window.location.href = 'account.html'; return; }
+            } catch (error) { window.location.href = 'account.html'; return; }
+            
+            try {
+                const designResponse = await fetch('/ceiling-notification-system/getDesignSettings'); 
+                if (!designResponse.ok) return;
+                
+                const designData = await designResponse.json();
+                if (designData) {
+                    // DBのキー名は todoDesignId
+                    currentSelection = designData[SETTING_KEY] || DEFAULT_FILE;
+                    updateButtonStyles();
+                }
+            } catch (error) { 
+                console.error('ToDoデザイン設定の取得エラー:', error); 
+            }
+        };
+
+        function updateButtonStyles() {
+            document.querySelectorAll('.design-card').forEach(card => card.classList.remove('selected'));
+            const selectedId = currentSelection; 
+            
+            // IDが一致するカードがあれば光らせる
+            if (document.getElementById(selectedId)) {
+                document.getElementById(selectedId).classList.add('selected');
+            } else if (document.getElementById(DEFAULT_FILE)) {
+                // 見つからなければデフォルトを光らせる
+                document.getElementById(DEFAULT_FILE).classList.add('selected');
+            }
+        }
+
+        async function selectDesign(buttonElement) {
+            const category = buttonElement.dataset.category; 
+            const designId = buttonElement.dataset.designId; 
+            
+            let saveId = designId;
+            showMessage("設定中...");
+            
+            // 同じものを押した場合は解除(Defaultに戻す)ロジックを入れるか、
+            // 今回はシンプルに上書きのみにします
+            if (currentSelection === designId) {
+                // saveId = DEFAULT_FILE; // 再クリックで解除したい場合はここを有効化
+            }
+
+            try {
+                const response = await fetch(`/ceiling-notification-system/setDesignSettings?category=${category}&designId=${saveId}`);
+                
+                if (!response.ok) {
+                    showMessage("設定保存に失敗しました", true);
+                    console.error("サーバー応答エラー:", response.status);
+                    return;
+                }
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    currentSelection = saveId; 
+                    updateButtonStyles(); 
+                    if (saveId === DEFAULT_FILE) {
+                        showMessage(`ToDoリストの表示を解除しました`);
+                    } else {
+                        showMessage(`ToDoリストのデザインを設定しました`);
+                    }
+                } else {
+                    showMessage("保存失敗: " + (result.error || ""), true);
+                }
+            } catch (error) {
+                console.error('ToDoデザイン設定エラー:', error);
+                showMessage("通信エラーが発生しました", true);
+            }
+        }
+        
+        function showMessage(msg, isError = false) {
+            messageEl.textContent = msg;
+            messageEl.className = isError ? 'error' : '';
+            messageEl.classList.add('show');
+            setTimeout(() => { messageEl.classList.remove('show'); }, 3000);
+        }
+
+        function playVideo(cardElement) {
+            const video = cardElement.querySelector('video');
+            if (video) {
+                video.currentTime = 0; 
+                video.play().catch(e => { if (e.name !== 'AbortError') console.warn(e); }); 
+            }
+        }
+        
+        function stopVideo(cardElement) {
+            const video = cardElement.querySelector('video');
+            if (video) {
+                video.pause();
+                video.currentTime = 0; 
+            }
+        }
+    </script>
+</body>
+</html>

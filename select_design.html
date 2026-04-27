@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>デザイン設定</title>
+    <style>
+        :root {
+            /* Apple風ライトモード配色 */
+            --bg-color: #f5f5f7;
+            --card-bg: #ffffff;
+            --text-main: #1d1d1f;
+            --text-sub: #86868b;
+            --accent-color: #0071e3;
+            --card-radius: 18px;
+            --shadow-normal: 0 4px 12px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 12px 24px rgba(0, 0, 0, 0.12);
+            --transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            /* ★修正点1: 幅を広げて4つ並ぶスペースを確保 */
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        h2 {
+            font-size: 48px;
+            font-weight: 700;
+            margin: 0 0 10px 0;
+            letter-spacing: -0.003em;
+            color: var(--text-main);
+        }
+
+        #login-status {
+            color: var(--text-sub);
+            font-size: 17px;
+            margin-bottom: 20px;
+        }
+
+        #message {
+            min-height: 24px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #30d158;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        #message.show { opacity: 1; }
+        #message.error { color: #ff453a; }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 17px;
+            font-weight: 400;
+            transition: opacity 0.2s;
+        }
+        .back-link:hover { text-decoration: underline; }
+
+        .category-section {
+            margin-bottom: 80px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease forwards;
+        }
+        .category-section:nth-child(2) { animation-delay: 0.1s; }
+        .category-section:nth-child(3) { animation-delay: 0.2s; }
+        .category-section:nth-child(4) { animation-delay: 0.3s; }
+
+        .category-section h3 {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 24px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #d2d2d7;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ★修正点2: グリッドの設定調整 */
+        .design-grid {
+            display: grid;
+            /* カードの最小幅を280px→230pxに縮小し、横幅が少し狭くても4つ並ぶようにする */
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 24px; /* ギャップも少し調整 */
+        }
+
+        .design-card {
+            background-color: var(--card-bg);
+            border-radius: var(--card-radius);
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition);
+            box-shadow: var(--shadow-normal);
+            border: 1px solid rgba(0, 0, 0, 0.02);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .design-card:hover {
+            transform: scale(1.02);
+            box-shadow: var(--shadow-hover);
+            z-index: 10;
+        }
+
+        .design-card.selected {
+            box-shadow: 0 0 0 3px var(--accent-color), var(--shadow-hover);
+        }
+        
+        .design-card::after {
+            content: '✓';
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: var(--accent-color);
+            color: white;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            opacity: 0;
+            transform: scale(0);
+            transition: var(--transition);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            z-index: 20;
+        }
+        .design-card.selected::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .video-wrapper {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            background: #f0f0f0;
+            position: relative;
+        }
+        
+        .design-card video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            filter: brightness(0.95);
+            transition: filter 0.3s;
+        }
+        .design-card:hover video { filter: brightness(1); }
+
+        .card-info {
+            padding: 20px 16px;
+            text-align: center;
+        }
+        .design-card h4 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            h2 { font-size: 32px; }
+            .container { width: 92%; }
+            /* スマホなどの狭い画面では2列になるように調整 */
+            .design-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h2>Design Settings</h2>
+            <p id="login-status">読み込み中...</p>
+            <p id="message"></p>
+            <a href="main_menu.html" class="back-link">‹ メインメニューに戻る</a>
+        </header>
+
+        <div class="category-section">
+            <h3>🚨 緊急カテゴリ</h3>
+            <div class="design-grid">
+                <div class="design-card" id="emergency-default" data-category="emergency" data-design-id="default" onclick="selectDesign(this)" onmouseover="playVideo(this)" onmouseout="stopVideo(this)">
+                    <div class="video-wrapper"><video src="/ceiling-notification-system/videos/design-emergency-default.mp4" muted playsinline loop></video></div>
+                    <div class="card-info"><h4>Default</h4></div>
+                </div>
+                <div class="design-card" id="emergency-pulse" data-category="emergency" data-design-id="pulse" onclick="selectDesign(this)" onmouseover="playVideo(this)" onmouseout="stopVideo(this)">
+                    <div class="video-wrapper"><video src="/ceiling-notification-system/videos/design-emergency-pulse.mp4" muted playsinline loop></video></div>
+                    <div class="card-info"><h4>Pulse</h4></div>
+                </div>
+                <div class="design-card" id="emergency-stripe" data-category="emergency" data-design-id="stripe" onclick="selectDesign(this)" onmouseover="playVideo(this)" onmouseout="stopVideo(this)">
+                    <div class="video-wrapper"><video src="/ceiling-notification-system/videos/design-emergency-stripe.mp4" muted playsinline loop></video></div>
+                    <div class="card-info"><h4>Stripe</h4></div>
+                </div>
+                <div class="design-card" id="emergency-wave" data-category="emergency" data-design-id="wave" onclick="selectDesign(this)" onmouseover="playVideo(this)" onmouseout="stopVideo(this)">
+                    <div class="video-wrapper"><video src="/ceiling-notification-system/videos/design-emergency-wave.mp4" muted playsinline loop></video></div>
+                    <div class="card-info"><h4>Wave</h4></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-section">
+            <h3>🔔 重要カテゴリ</h3>
+            <div class="design-grid">
+                <div class="design-card" id="important-default" data-category="important" data-design-id="default" onclick="selectDesign(this)" onmouseover="playVideo(this)" onmouseout="stopVideo(this)">
+                    <div class="video-wrapper"><video src="/ceiling-notification-system/videos/design-important-default.mp4" muted playsinline loop></video></div>
+                    <div class="card-info"><h4>Default</h4></div>
+                </div>
+                <div class="design-card" id="important-radial" data-category="important" data-design-id="radial" onclick="selectDesign(this)" onmouseover="playVideo(this)" onmouseout="stopVideo(this)">
+                    <div class="video-wrapper"><video src="/ceiling-notification-system/videos/design-important-radial.mp4" muted playsinline loop></video></div>
+                    <div class="card-info"><h4>Score</h4></div>
+                </div>
+                <div class="design-card" id="important-ripple" data-category="important" data-design-id="ripple" onclick="selectDesign(this)" onmouseover="playVideo(this)" onmouseout="stopVideo(this)">
+                    <div class="video-wrapper"><video src="/ceiling-notification-system/videos/design-important-ripple.mp4" muted playsinline loop></video></div>
+                    <div class="card-info"><h4>Ripple</h4></div>
+                </div>
+                <div class="design-card" id="important-square" data-category="important" data-design-id="square" onclick="selectDesign(this)" onmouseover="playVideo(this)" onmouseout="stopVideo(this)">
+                    <div class="video-wrapper"><video src="/ceiling-notification-system/videos/design-important-square.mp4" muted playsinline loop></video></div>
+                    <div class="card-info"><h4>Square</h4></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-section">
+            <h3>🚪 一般カテゴリ</h3>
+            <div class="design-grid">
+                <div class="design-card" id="info-default" data-category="info" data-design-id="default" onclick="selectDesign(this)" onmouseover="playVideo(this)" onmouseout="stopVideo(this)">
+                    <div class="video-wrapper"><video src="/ceiling-notification-system/videos/design-info-default.mp4" muted playsinline loop></video></div>
+                    <div class="card-info"><h4>Default</h4></div>
+                </div>
+                <div class="design-card" id="info-spiral" data-category="info" data-design-id="spiral" onclick="selectDesign(this)" onmouseover="playVideo(this)" onmouseout="stopVideo(this)">
+                    <div class="video-wrapper"><video src="/ceiling-notification-system/videos/design-info-spiral.mp4" muted playsinline loop></video></div>
+                    <div class="card-info"><h4>Spiral</h4></div>
+                </div>
+                <div class="design-card" id="info-dashboard" data-category="info" data-design-id="dashboard" onclick="selectDesign(this)" onmouseover="playVideo(this)" onmouseout="stopVideo(this)">
+                    <div class="video-wrapper"><video src="/ceiling-notification-system/videos/design-info-dashboard.mp4" muted playsinline loop></video></div>
+                    <div class="card-info"><h4>Dashboard</h4></div>
+                </div>
+                <div class="design-card" id="info-tech" data-category="info" data-design-id="tech" onclick="selectDesign(this)" onmouseover="playVideo(this)" onmouseout="stopVideo(this)">
+                    <div class="video-wrapper"><video src="/ceiling-notification-system/videos/design-info-tech.mp4" muted playsinline loop></video></div>
+                    <div class="card-info"><h4>Tech</h4></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const messageEl = document.getElementById('message');
+        const loginStatusEl = document.getElementById('login-status');
+        
+        let currentSelections = {
+            emergency: 'default', 
+            important: 'default',
+            info: 'default'
+        };
+
+        window.onload = async () => {
+            try {
+                const userResponse = await fetch('/ceiling-notification-system/getUserInfo');
+                if (!userResponse.ok) { window.location.href = 'account.html'; return; }
+                const userData = await userResponse.json();
+                if (userData.username) { loginStatusEl.textContent = userData.username; } 
+                else { window.location.href = 'account.html'; return; }
+            } catch (error) { window.location.href = 'account.html'; return; }
+            
+            try {
+                const designResponse = await fetch('/ceiling-notification-system/getDesignSettings'); 
+                if (!designResponse.ok) return;
+                
+                const designData = await designResponse.json();
+                if (designData) {
+                    currentSelections.emergency = designData.emergencyDesignId || 'default';
+                    currentSelections.important = designData.importantDesignId || 'default';
+                    currentSelections.info = designData.infoDesignId || 'default';
+                    
+                    updateButtonStyles();
+                }
+            } catch (error) { 
+                console.error('デザイン設定の取得エラー:', error); 
+            }
+        };
+
+        function updateButtonStyles() {
+            document.querySelectorAll('.design-card').forEach(card => card.classList.remove('selected'));
+            
+            const selectedEmergencyId = (currentSelections.emergency === 'default') ? 'emergency-default' : `emergency-${currentSelections.emergency}`;
+            const selectedImportantId = (currentSelections.important === 'default') ? 'important-default' : `important-${currentSelections.important}`;
+            const selectedInfoId = (currentSelections.info === 'default') ? 'info-default' : `info-${currentSelections.info}`;
+
+            if (document.getElementById(selectedEmergencyId)) document.getElementById(selectedEmergencyId).classList.add('selected');
+            if (document.getElementById(selectedImportantId)) document.getElementById(selectedImportantId).classList.add('selected');
+            if (document.getElementById(selectedInfoId)) document.getElementById(selectedInfoId).classList.add('selected');
+        }
+
+        async function selectDesign(buttonElement) {
+            const category = buttonElement.dataset.category;
+            let designId = buttonElement.dataset.designId; 
+            
+            showMessage("設定中...");
+            
+            try {
+                const response = await fetch(`/ceiling-notification-system/setDesignSettings?category=${category}&designId=${designId}`);
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        currentSelections[category] = designId; 
+                        updateButtonStyles(); 
+                        showMessage(`設定を保存しました`);
+                    } else {
+                        showMessage("保存失敗: " + (result.error || ""), true);
+                    }
+                } else {
+                    showMessage("保存失敗: サーバーエラー", true);
+                }
+            } catch (error) {
+                console.error('デザイン設定エラー:', error);
+                showMessage("通信エラーが発生しました", true);
+            }
+        }
+        
+        function showMessage(msg, isError = false) {
+            messageEl.textContent = msg;
+            messageEl.className = isError ? 'error' : '';
+            messageEl.classList.add('show');
+            setTimeout(() => { messageEl.classList.remove('show'); }, 3000);
+        }
+
+        function playVideo(cardElement) {
+            const video = cardElement.querySelector('video');
+            if (video) {
+                video.currentTime = 0; 
+                video.play().catch(e => { if (e.name !== 'AbortError') console.warn(e); });
+            }
+        }
+        
+        function stopVideo(cardElement) {
+            const video = cardElement.querySelector('video');
+            if (video) { video.pause(); video.currentTime = 0; }
+        }
+    </script>
+</body>
+</html>
